@@ -1,0 +1,39 @@
+
+name: Synchronize upstream
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Add upstream
+        run: |
+          git remote add upstream https://github.com/fabricecaruso/es-theme-carbon.git
+          git fetch upstream main
+
+      - name: Merge upstream
+        run: |
+          git merge --no-edit upstream/main
+
+      - name: Push synchronized branch
+        run: |
+          git push origin main
